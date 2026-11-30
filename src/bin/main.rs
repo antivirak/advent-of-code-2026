@@ -1,7 +1,7 @@
 use aoc26::*;
 
 fn main() {
-    println!("{:?}", advent_25_01::main_1());
+    println!("{:?}", advent_26_01::main_1());
     // println!("{:?}", advent_26_01::main_2());
     // println!("{:?}", advent_26_02::main_1());
     // println!("{:?}", advent_26_02::main_2());
