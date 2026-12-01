@@ -23,47 +23,29 @@
 """Defines the heapq functionalities, which mimic the Python module.
 
 ```mojo
-import heapq
+from pycollections import heapq
 
-var heap = List[Int](3, 2, 1)
+var heap: List[Int] = [3, 2, 1]
 heapq.heapify(heap)
 for e in heap:
-    print(e[])
+    print(e)
 # 1,2,3
 
 heapq.heappush(heap, 0)
 for e in heap:
-    print(e[])
+    print(e)
 # 0,1,3,2
 
 var smallest = heapq.heappop(heap)
-if smallest:    # optional
+if smallest:  # optional
     print(smallest.take())
 ```
 """
 
 from std.collections import Optional
-#from std.algorithm.swap import swap
 
 
-trait Comparable:
-    """An element which can be greater or smaller than another element."""
-
-    def __lt__(self, other: Self) -> Bool:
-        """Implements < (less than) operator."""
-        ...
-
-    def __gt__(self, other: Self) -> Bool:
-        """Implements > (greater than) operator."""
-        ...
-
-
-comptime CollectionElement = Deinitable & ImplicitlyCopyable
-
-
-trait OrderedCollectionElement(CollectionElement, Comparable):  # , Movable
-    """An Element which can exist in a collection with some specified order."""
-    pass
+comptime OrderedCollectionElement = Deinitable & ImplicitlyCopyable & Comparable
 
 
 def heappush[T: OrderedCollectionElement](mut array: List[T], value: T):
@@ -81,7 +63,7 @@ def heappush[T: OrderedCollectionElement](mut array: List[T], value: T):
         value: Value to be pushed.
     """
     array.append(value)
-    var index = len(array) - 1
+    var index = len(array) - 1  # last elem idx
     var parent_index = (index - 1) // 2
 
     while index > 0 and value < array[parent_index]:
@@ -110,15 +92,14 @@ def heappop[T: OrderedCollectionElement](mut array: List[T]) -> Optional[T]:
         Else the smallest element is removed and the array is
         updated.
     """
-    if len(array) == 0:
+    if not array:
         return Optional[T](None)
 
-    # Swap last value with the root and pop root
-    swap(array[0], array[-1])
-    var to_return = array.pop()
-
-    # Rebalance the tree
-    _percolate_down(array, 0)
+    var to_return = array[0]
+    var last = array.pop()
+    if array:
+        array[0] = last
+        _percolate_down(array, 0)
 
     return to_return
 
@@ -126,31 +107,30 @@ def heappop[T: OrderedCollectionElement](mut array: List[T]) -> Optional[T]:
 def _percolate_down[
     T: OrderedCollectionElement
 ](mut array: List[T], index: Int):
-    var idx = index  # Make explicit copy to prevent mutability issus
+    var idx = index  # Make explicit copy to prevent mutability issues
+    var value = array[idx]
+    var array_len = len(array)
 
     while True:
         var left_child_idx = (2 * idx) + 1
         var right_child_idx = left_child_idx + 1
 
         # No left child -> no right child either -> leaf node
-        if left_child_idx >= len(array):
+        if left_child_idx >= array_len:
             break
 
         # Find index of smaller child
-        var smaller_child_idx = -1
-        if (
-            right_child_idx < len(array)
+        var smaller_child_idx = right_child_idx if (
+            right_child_idx < array_len
             and array[right_child_idx] < array[left_child_idx]
-        ):
-            smaller_child_idx = right_child_idx
-        else:
-            smaller_child_idx = left_child_idx
+        ) else left_child_idx
 
-        if array[idx] > array[smaller_child_idx]:
-            swap(array[idx], array[smaller_child_idx])
-            idx = smaller_child_idx
-        else:  # Already balanced
-            break
+        if not(value > array[smaller_child_idx]):
+            break  # Already balanced
+        array[idx] = array[smaller_child_idx]
+        idx = smaller_child_idx
+
+    array[idx] = value
 
 
 def heapify[T: OrderedCollectionElement](mut array: List[T]):
