@@ -102,6 +102,7 @@ def heappop[T: OrderedCollectionElement](mut array: List[T]) -> Optional[T]:
         _percolate_down(array, 0)
 
     return to_return
+    # TODO: or return last; and to_return only in the branch? Is it the same?
 
 
 def _percolate_down[
@@ -111,8 +112,10 @@ def _percolate_down[
     var value = array[idx]
     var array_len = len(array)
 
+    # Bubble up the smaller child until hitting a leaf
     while True:
         var left_child_idx = (2 * idx) + 1
+        # Set childpos to index of smaller child
         var right_child_idx = left_child_idx + 1
 
         # No left child -> no right child either -> leaf node
