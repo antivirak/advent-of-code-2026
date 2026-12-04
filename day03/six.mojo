@@ -3,6 +3,8 @@
 
 
 # The idea is to loop all possible squares and find if there are evenly spaced trees
+# TODO: try parallelism in Mojo before it becomes more necessary in later puzzles,
+# that I'll try to bruteforce before finding some clever algo
 def main() raises:
     var total = 0
     with open("day03/input.txt", "r") as f:
