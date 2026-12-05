@@ -1,6 +1,8 @@
 # https://adventofcode.com/2026/day/3
 # 06:29:04
 
+from rayon.prelude import *
+
 
 # The idea is to loop all possible squares and find if there are evenly spaced trees
 def main() raises:
@@ -23,7 +25,8 @@ def main() raises:
             var line_str: List[String] = []
             for item in line:
                 line_str.append(TREE if item else '.')
-        for i in range(forest_len - 1):  # assume square
+        # assume square
+        def compute(i: Int) {imm forest, imm forest_len, mut total}:  
             for j in range(forest_len - 1):
                 for diff in range(1, forest_len - max(i, j)):
                     var offsets: List[Tuple[Int, Int]] = []  # perimeter points
@@ -43,19 +46,8 @@ def main() raises:
 
                     var to_increment = 0
                     var len_true = len(true_positions)
-                    if len_true == 4:
-                        to_increment += 1
-
-                        for k in range(3):
-                            var next_position = true_positions[k + 1]
-
-                            if next_position - true_positions[k] != diff:
-                                to_increment = 0
-                                break
-                    elif len_true > 4:
-                        # there are more than 4 '#'s in the loop.
+                    if len_true >= 4:
                         # every evenly 'diff'-spaced sequence should bump the counter
-                        # TODO: maybe we can get rid of code above
                         # NOTE: :len_true-3, not -4; I still need to check the fourth-from-last!
                         for pos in true_positions[:len_true - 3]:
                             var continue_outer = False
@@ -71,5 +63,6 @@ def main() raises:
                             if not continue_outer:
                                 to_increment += 1
                     total += to_increment
+        ParallelList(List(range(forest_len - 1))^).into_par_iter().for_each(compute)
 
     print(total)
