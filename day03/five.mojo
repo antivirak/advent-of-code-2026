@@ -1,31 +1,34 @@
 # https://adventofcode.com/2026/day/3
 # 00:45:58
 
-from std.algorithm import map  # this is SIMD map
+def span_to_str(line: StringSpan) -> List[String]:
+    var graphemes = line.graphemes()
+    comptime Grapheme = type_of(graphemes).Element
+    return List(
+        map[lambda (x: Grapheme) -> String: String(x)](graphemes)
+    )
+
+
+def build_forest[TOrigin: ImmOrigin](lines: List[StringSpan[TOrigin]]) -> List[List[String]]:
+    comptime LineType = type_of(lines[0])
+    return List(
+        map[lambda (line: LineType) -> List[String]: span_to_str(line)](lines)
+    )
 
 
 def main() raises:
     var total = 0
+    comptime TREE = "#"
     with open("day03/input.txt", "r") as f:
         # NOTE: no (list) comprehensions
         # var forest = [List(String(line).graphemes()) for line in f.read().strip().split('\n')]
-        var lines = f.read().strip().split('\n')
-        var forest_len = len(lines)
-        var forest: List[List[String]] = []
-        for line in lines:
-            # forest.append(List(String(line).graphemes()))
-            # lambda (in normal map[lambda (x: _) -> String: String(x)](iterable) ) needs explicit param type
+        # inline lambda throws aliasing mut and imm pointer to origin
+        var forest = build_forest(f.read().strip().split('\n'))
+        var forest_len = len(forest)
 
-            var to_append_refs = List(String(line).graphemes())
-            var to_append = List[String](length=forest_len, fill="")  # assume square
-            def to_string(idx: Int) {mut}:
-                to_append[idx] = String(to_append_refs[idx])
-            map(forest_len, to_string)
-            forest.append(to_append^)
-
-        for i in range(forest_len - 1):
+        for i in range(forest_len - 1):  # assume square
             for j in range(forest_len - 1):
-                if String(forest[j][i]) != '#':
+                if forest[j][i] != TREE:
                     continue
                 for diff in range(1, forest_len - max(i, j)):
                     var offsets = [
@@ -35,7 +38,7 @@ def main() raises:
                     ]
                     var increment = True
                     for offset in offsets:
-                        if String(forest[offset[1]][offset[0]]) != '#':
+                        if forest[offset[1]][offset[0]] != TREE:
                             increment = False
                             break
                     if increment:

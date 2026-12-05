@@ -5,14 +5,15 @@
 # The idea is to loop all possible squares and find if there are evenly spaced trees
 def main() raises:
     var total = 0
+    comptime TREE = "#"
     with open("day03/input.txt", "r") as f:
         var lines = f.read().strip().split('\n')
         var forest_len = len(lines)
         var forest: List[List[Bool]] = []
         for line in lines:
             var to_append: List[Bool] = []
-            for char in String(line).graphemes():
-                if String(char) == '#':
+            for char in line.graphemes():
+                if char == TREE:
                     to_append.append(True)
                 else:
                     to_append.append(False)
@@ -21,7 +22,7 @@ def main() raises:
         for line in forest:
             var line_str: List[String] = []
             for item in line:
-                line_str.append('#' if item else '.')
+                line_str.append(TREE if item else '.')
         for i in range(forest_len - 1):  # assume square
             for j in range(forest_len - 1):
                 for diff in range(1, forest_len - max(i, j)):
