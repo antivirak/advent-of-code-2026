@@ -2,11 +2,13 @@
 # 06:29:04
 
 from rayon.prelude import *
+from std.utils.lock import BlockingScopedLock, BlockingSpinLock
 
 
 # The idea is to loop all possible squares and find if there are evenly spaced trees
 def main() raises:
     var total = 0
+    var total_lock = BlockingSpinLock()
     comptime TREE = "#"
     with open("day03/input.txt", "r") as f:
         var lines = f.read().strip().split('\n')
@@ -26,7 +28,7 @@ def main() raises:
             for item in line:
                 line_str.append(TREE if item else '.')
         # assume square
-        def compute(i: Int) {imm forest, imm forest_len, mut total}:  
+        def compute(i: Int) {imm forest, imm forest_len, mut total, mut total_lock}:
             for j in range(forest_len - 1):
                 for diff in range(1, forest_len - max(i, j)):
                     var offsets: List[Tuple[Int, Int]] = []  # perimeter points
@@ -62,7 +64,8 @@ def main() raises:
                                     break
                             if not continue_outer:
                                 to_increment += 1
-                    total += to_increment
-        ParallelList(List(range(forest_len - 1))^).into_par_iter().for_each(compute)
+                    with BlockingScopedLock(total_lock):
+                        total += to_increment
+        ParallelList(List(range(forest_len - 1))).into_par_iter().for_each(compute)
 
     print(total)

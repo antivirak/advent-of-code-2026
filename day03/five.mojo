@@ -20,7 +20,7 @@ def main() raises:
     var total = 0
     comptime TREE = "#"
     with open("day03/input.txt", "r") as f:
-        # NOTE: no (list) comprehensions
+        # NOTE: no (list) comprehensions. Or?? mojolang.org/docs/reference/expressions
         # var forest = [List(String(line).graphemes()) for line in f.read().strip().split('\n')]
         # inline lambda throws aliasing mut and imm pointer to origin
         var forest = build_forest(f.read().strip().split('\n'))
