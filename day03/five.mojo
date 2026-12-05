@@ -1,7 +1,7 @@
 # https://adventofcode.com/2026/day/3
 # 00:45:58
 
-# from std.algorithm import map
+from std.algorithm import map  # this is SIMD map
 
 
 def main() raises:
@@ -14,16 +14,16 @@ def main() raises:
         var forest: List[List[String]] = []
         for line in lines:
             # forest.append(List(String(line).graphemes()))
-            # lambda (in map) needs explicit param type
+            # lambda (in normal map[lambda (x: _) -> String: String(x)](iterable) ) needs explicit param type
 
-            var to_append_refs = String(line).graphemes()
-            var append_len = len(to_append_refs)
-            var to_append = List[String](capacity=append_len)  # preallocation
-            for char in to_append_refs:
-                to_append.append(String(char))
+            var to_append_refs = List(String(line).graphemes())
+            var to_append = List[String](length=forest_len, fill="")  # assume square
+            def to_string(idx: Int) {mut}:
+                to_append[idx] = String(to_append_refs[idx])
+            map(forest_len, to_string)
             forest.append(to_append^)
 
-        for i in range(forest_len - 1):  # assume square
+        for i in range(forest_len - 1):
             for j in range(forest_len - 1):
                 if String(forest[j][i]) != '#':
                     continue
